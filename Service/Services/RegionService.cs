@@ -21,7 +21,22 @@ namespace Service.Services
         }
         public async Task CreateAsync(RegionCreateDto region)
         {
-            await _repo.CreateAsync(_mapper.Map<Region>(region));
+            try
+            {
+                var findData = await _repo.GetWithExpression(x=>x.Name.ToLower().Trim().Contains(region.Name.ToLower().Trim()));
+                if (findData != null) throw new AlreadyCreatedException(ExceptionMessages.AlreadyCreatedMessage);
+                await _repo.CreateAsync(_mapper.Map<Region>(region));
+            }
+            catch (AlreadyCreatedException)
+            {
+
+                throw new AlreadyCreatedException(ExceptionMessages.AlreadyCreatedMessage);
+            }
+            catch (Exception)
+            {
+
+                throw new NotFoundException(ExceptionMessages.NotFoundMessage);
+            }
         }
 
         public async Task DeleteAsync(int id)
@@ -46,6 +61,8 @@ namespace Service.Services
 
         public async Task<RegionDto> GetByIdAsync(int id)
         {
+            var existRegion = await _repo.GetByIdAsync(id);
+            if (existRegion is null) throw new NotFoundException(ExceptionMessages.NotFoundMessage);
             return _mapper.Map<RegionDto>(await _repo.GetByIdAsync(id));
         }
     }

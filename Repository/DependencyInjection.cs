@@ -9,6 +9,8 @@ namespace Repository
         public static IServiceCollection AddRepositorylayer(this IServiceCollection services)
         {
             services.AddScoped<IRegionRepository, RegionRepository>();
+            services.AddScoped<ICountryRepository, CountryRepository>();
+            services.AddScoped<ICityRepository, CityRepository>();
             return services;
         }
 

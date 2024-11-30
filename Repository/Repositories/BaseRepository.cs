@@ -42,70 +42,56 @@ namespace Repository.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync(params Expression<Func<T, object>>[] includes)
+        public async Task<IEnumerable<T>> GetAllAsync()
         {
-            IQueryable<T> query = _dbSet;
-
-            if (includes != null)
+            if (typeof(T) == typeof(Country))
             {
-                foreach (var include in includes)
-                {
-                    query = query.Include(include);
-                }
+                return(IEnumerable<T>) await _context.Countries.Include(x => x.Region).Include(x=>x.Cities).ToListAsync();
             }
-            
-
-            return await query.ToListAsync();
+            if (typeof(T) == typeof(City))
+            {
+                return (IEnumerable<T>)await _context.Cities.Include(x => x.Country).ToListAsync();
+            }
+            if(typeof(T) == typeof(Region))
+            {
+                return (IEnumerable<T>) await _context.Regions.Include(x => x.Countries).ToListAsync();
+            }
+            return await _dbSet.ToListAsync();
         }
 
-        public async Task<T> GetWithIncludesAsync(
-            Expression<Func<T, bool>> predicate,
-            params Expression<Func<T, object>>[] includes)
-        {
-            IQueryable<T> query = _dbSet;
 
-            if (includes != null)
-            {
-                foreach (var include in includes)
-                {
-                    query = query.Include(include);
-                }
-            }
-
-            return await query.FirstOrDefaultAsync(predicate)
-                   ?? throw new NotFoundException(ExceptionMessages.NotFoundMessage);
-        }
 
 
         public async Task<IEnumerable<T>> GetAllWithExpression(Expression<Func<T, bool>> predicate)
         {
-            
             return await _dbSet.Where(predicate).ToListAsync();
         }
 
 
-        public async Task<T> GetByIdAsync(int id, params Expression<Func<T, object>>[] includes)
-        {
-            IQueryable<T> query = _dbSet;
 
-            if (includes != null)
+        public async Task<T> GetByIdAsync(int id)
+        {
+            if (typeof(T) == typeof(Country))
             {
-                foreach (var include in includes)
-                {
-                    query = query.Include(include);
-                }
+                var country = await _context.Countries.Include(x => x.Region).FirstOrDefaultAsync(x => x.Id == id);
+                return country as T ?? throw new InvalidCastException("Country cannot be cast to T.");
+            }
+            if (typeof(T) == typeof(City))
+            {
+                var city = await _context.Cities.Include(x => x.Country).FirstOrDefaultAsync(x => x.Id == id);
+                return city as T ?? throw new InvalidCastException("Country cannot be cast to T.");
             }
 
-            return await query.FirstOrDefaultAsync(entity => entity.Id == id)
-                   ?? throw new NotFoundException(ExceptionMessages.NotFoundMessage);
+            var entity = await _dbSet.FindAsync(id);
+            return entity ?? throw new NotFoundException(ExceptionMessages.NotFoundMessage);
         }
+
 
         public async Task<T> GetWithExpression(Expression<Func<T, bool>> predicate)
         {
-            
-
             var entity = await _dbSet.FirstOrDefaultAsync(predicate);
             return entity ?? throw new NotFoundException(ExceptionMessages.NotFoundMessage);
         }
+
     }
 }

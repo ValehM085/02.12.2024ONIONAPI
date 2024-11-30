@@ -35,6 +35,7 @@ namespace Onion_Api.MIddlewares
             ExceptionResponse response = exception switch
             {
                 NotFoundException _ => new ExceptionResponse(HttpStatusCode.NotFound, ExceptionMessages.NotFoundMessage),
+                AlreadyCreatedException _ => new ExceptionResponse(HttpStatusCode.Created, ExceptionMessages.AlreadyCreatedMessage),
                 BadHttpRequestException _ => new ExceptionResponse(HttpStatusCode.BadRequest, "The request key not found."),
                 UnauthorizedAccessException _ => new ExceptionResponse(HttpStatusCode.Unauthorized, "Unauthorized."),
                 _ => new ExceptionResponse(HttpStatusCode.InternalServerError, "Internal server error. Please retry later.")

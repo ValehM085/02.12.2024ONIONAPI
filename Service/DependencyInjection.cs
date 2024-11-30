@@ -12,6 +12,8 @@ namespace Service
         {
             services.AddControllers().AddFluentValidation(v => { v.RegisterValidatorsFromAssembly(Assembly.GetExecutingAssembly()); });
             services.AddScoped<IRegionService, RegionService>();
+            services.AddScoped<ICountryService, CountryService>();
+            services.AddScoped<ICityService, CityService>();
             return services;
         }
 

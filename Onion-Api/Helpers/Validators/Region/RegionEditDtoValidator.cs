@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using Service.Helpers.DTOs.Region;
 
-namespace Onion_Api.Helpers.Validators
+namespace Onion_Api.Helpers.Validators.Region
 {
     public class RegionEditDtoValidator : AbstractValidator<RegionEditDto>
     {
