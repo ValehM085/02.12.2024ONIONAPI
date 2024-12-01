@@ -56,6 +56,26 @@ namespace Repository.Repositories
             {
                 return (IEnumerable<T>) await _context.Regions.Include(x => x.Countries).ToListAsync();
             }
+            if( typeof(T) == typeof(Location))
+            {
+                return (IEnumerable<T>) await _context.Locations.Include(x=>x.City).ToListAsync();
+            }
+            if (typeof(T) == typeof(Department))
+            {
+                return (IEnumerable<T>)await _context.Departments.Include(x => x.Location).ToListAsync();
+            }
+            if (typeof(T) == typeof(Employee))
+            {
+                return (IEnumerable<T>)await _context.Employees.Include(x => x.Department).ToListAsync();
+            }
+            if (typeof(T) == typeof(JobHistory))
+            {
+                return (IEnumerable<T>)await _context.JobHistories.Include(x => x.Job)
+                                                                  .Include(x=>x.Department)
+                                                                  .Include(x=>x.Employee)
+                                                                  .ToListAsync();
+            }
+
             return await _dbSet.ToListAsync();
         }
 
@@ -79,7 +99,35 @@ namespace Repository.Repositories
             if (typeof(T) == typeof(City))
             {
                 var city = await _context.Cities.Include(x => x.Country).FirstOrDefaultAsync(x => x.Id == id);
-                return city as T ?? throw new InvalidCastException("Country cannot be cast to T.");
+                return city as T ?? throw new InvalidCastException("City cannot be cast to T.");
+            }
+            if (typeof(T) == typeof(Region))
+            {
+                var region = await _context.Regions.Include(x => x.Countries).FirstOrDefaultAsync(x => x.Id == id);
+                return region as T ?? throw new InvalidCastException("Region cannot be cast to T.");
+            }
+            if (typeof(T) == typeof(Location))
+            {
+                var location = await _context.Locations.Include(x => x.City).FirstOrDefaultAsync(x => x.Id == id);
+                return location as T ?? throw new InvalidCastException("Location cannot be cast to T.");
+            }
+            if (typeof(T) == typeof(Department))
+            {
+                var department = await _context.Departments.Include(x => x.Location).FirstOrDefaultAsync(x => x.Id == id);
+                return department as T ?? throw new InvalidCastException("Department cannot be cast to T.");
+            }
+            if (typeof(T) == typeof(Employee))
+            {
+                var employee = await _context.Employees.Include(x => x.Department).FirstOrDefaultAsync(x => x.Id == id);
+                return employee as T ?? throw new InvalidCastException("Department cannot be cast to T.");
+            }
+            if (typeof(T) == typeof(JobHistory))
+            {
+                var jobHistory = await _context.JobHistories.Include(x => x.Department)
+                                                          .Include(x=>x.Job)
+                                                          .Include(x=>x.Employee)
+                                                          .FirstOrDefaultAsync(x => x.Id == id);
+                return jobHistory as T ?? throw new InvalidCastException("Department cannot be cast to T.");
             }
 
             var entity = await _dbSet.FindAsync(id);

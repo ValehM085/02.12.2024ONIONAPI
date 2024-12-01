@@ -9,5 +9,6 @@ namespace Domain.Entities
         public string PostalCode { get; set; }
         public int CityId { get; set; }
         public City City { get; set; }
+        public ICollection<Department> Departments { get; set; }
     }
 }

@@ -11,6 +11,11 @@ namespace Repository
             services.AddScoped<IRegionRepository, RegionRepository>();
             services.AddScoped<ICountryRepository, CountryRepository>();
             services.AddScoped<ICityRepository, CityRepository>();
+            services.AddScoped<ILocationRepository, LocationRepository>();
+            services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+            services.AddScoped<IJobRepository, JobRepository>();
+            services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+            services.AddScoped<IJobHistoryRepository, JobHistoryRepository>();
             return services;
         }
 
